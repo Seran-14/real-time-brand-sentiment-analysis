@@ -17,7 +17,7 @@ def clean_text(text):
     return text
 
 # --- Load data to simulate a live feed ---
-df = pd.read_csv("data/instagram.csv")
+df = pd.read_csv("data/instagram_sample.csv")
 stream_data = df.sample(50, random_state=7).reset_index(drop=True)  # 50 "incoming" reviews
 
 st.title("📊 Real-Time Instagram Sentiment Monitor")
