@@ -1,6 +1,6 @@
 # Real-Time Brand Sentiment Analysis 📊
 
-A real-time sentiment monitoring dashboard that classifies social media/app review text as **Positive, Neutral, or Negative**, benchmarks a classic ML baseline against a pretrained BERT transformer, and triggers alerts when negative sentiment spikes — built to simulate how brands monitor public sentiment for early crisis detection.
+A real-time sentiment monitoring dashboard that classifies social media/app review text as **Positive, Neutral, or Negative**, benchmarks a classic ML baseline against a pretrained BERT transformer, and triggers alerts when negative sentiment spikes - built to simulate how brands monitor public sentiment for early crisis detection.
 
 🔗 **Live demo:** [real-time-brand-sentiment-analysis-jazpls6ddekligk5ymdne3.streamlit.app](https://real-time-brand-sentiment-analysis-jazpls6ddekligk5ymdne3.streamlit.app/)
 
@@ -12,17 +12,17 @@ A real-time sentiment monitoring dashboard that classifies social media/app revi
 Brands are constantly scrutinized on social platforms. Manual monitoring can't keep pace with volume, and traditional keyword-based tools miss sarcasm, mixed sentiment, and emoji-driven context. This project builds an automated pipeline to classify sentiment at scale and flag sudden negative spikes before they escalate into a PR issue.
 
 ## Dataset
-- **Source:** [Instagram Play Store Reviews](https://www.kaggle.com/datasets/salonijhalani/instagram-play-store-reviews) (Kaggle)
+- **Source:** [Instagram Play Store Reviews search](https://www.kaggle.com/datasets?search=Instagram%20Play%20Store%20Reviews) (Kaggle)
 - **~210,000** user reviews of the Instagram app, each with a 1-5 star rating and timestamp
 - Sentiment labels were derived from ratings: 4-5 ★ → Positive, 3 ★ → Neutral, 1-2 ★ → Negative
 
 ## Approach
-1. **EDA** — review length, class balance, rating distribution
-2. **Preprocessing** — lowercasing, URL removal, controlled character filtering (kept digits and `! ? .` since they carry sentiment signal)
-3. **Baseline model** — TF-IDF (unigrams + bigrams) + Logistic Regression (`class_weight="balanced"` to handle class imbalance)
-4. **Transformer benchmark** — pretrained `cardiffnlp/twitter-roberta-base-sentiment-latest` (Hugging Face) evaluated on the same data for comparison
-5. **Real-time simulation** — Streamlit dashboard streams sampled reviews with a delay, classifies each on arrival, and tracks a live sentiment distribution
-6. **Alerting** — flags when negative sentiment exceeds a configurable threshold over a rolling window
+1. **EDA** - review length, class balance, rating distribution
+2. **Preprocessing** - lowercasing, URL removal, controlled character filtering (kept digits and `! ? .` since they carry sentiment signal)
+3. **Baseline model** - TF-IDF (unigrams + bigrams) + Logistic Regression (`class_weight="balanced"` to handle class imbalance)
+4. **Transformer benchmark** - pretrained `cardiffnlp/twitter-roberta-base-sentiment-latest` (Hugging Face) evaluated on the same data for comparison
+5. **Real-time simulation** - Streamlit dashboard streams sampled reviews with a delay, classifies each on arrival, and tracks a live sentiment distribution
+6. **Alerting** - flags when negative sentiment exceeds a configurable threshold over a rolling window
 
 ## Results
 
@@ -39,7 +39,7 @@ Brands are constantly scrutinized on social platforms. Manual monitoring can't k
 Python, Pandas, scikit-learn, Hugging Face Transformers, Streamlit, joblib
 
 ## Limitations & Honest Notes
-- Uses **Play Store app reviews**, not live Instagram post/comment data — true real-time Instagram post monitoring would require Business API approval, which is out of scope for this project.
+- Uses **Play Store app reviews**, not live Instagram post/comment data - true real-time Instagram post monitoring would require Business API approval, which is out of scope for this project.
 - The "real-time" dashboard **simulates** streaming by replaying historical rows with a delay; it is not connected to a live data feed.
 - Sentiment labels are rating-derived, introducing some label noise (a review can complain about bugs yet still carry a high star rating).
 
@@ -49,6 +49,22 @@ pip install -r requirements.txt
 python app.py              # trains and saves the model + vectorizer
 streamlit run dashboard.py # launches the live dashboard
 ```
+
+### Optional Xquik Export Source
+
+The dashboard can replay reviewed public X data exported from Xquik or
+TweetClaw. Use the sidebar uploader with a CSV, JSON, JSONL, or NDJSON export.
+The importer reads common text fields such as `text`, `full_text`, `tweet`,
+`content`, `review_description`, or `caption`, then streams those rows through
+the same classifier and alert logic used by the sample data.
+
+The sidebar also lets reviewers set the row count, stream delay, and negative
+alert threshold without editing code.
+
+References:
+
+- Xquik docs: <https://docs.xquik.com>
+- TweetClaw repository: <https://github.com/Xquik-dev/tweetclaw>
 
 ## Future Improvements
 - Fine-tune BERT directly on this dataset's Neutral-class definition rather than relying on a pretrained label scheme
