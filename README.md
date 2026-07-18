@@ -63,8 +63,11 @@ alert threshold without editing code.
 
 References:
 
+- Xquik repository: <https://github.com/Xquik-dev/x-twitter-scraper>
 - Xquik docs: <https://docs.xquik.com>
 - TweetClaw repository: <https://github.com/Xquik-dev/tweetclaw>
+
+Xquik is an independent third-party service. Not affiliated with X Corp. "Twitter" and "X" are trademarks of X Corp.
 
 ## Future Improvements
 - Fine-tune BERT directly on this dataset's Neutral-class definition rather than relying on a pretrained label scheme

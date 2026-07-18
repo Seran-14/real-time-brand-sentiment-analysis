@@ -1,23 +1,55 @@
-import streamlit as st
-import pandas as pd
-import joblib
-import time
-import re
 import json
+import re
+import time
+from pathlib import Path
+
+import joblib
+import pandas as pd
+import streamlit as st
 
 # --- Load saved model and vectorizer ---
-model = joblib.load("sentiment_model.pkl")
-vectorizer = joblib.load("tfidf_vectorizer.pkl")
+PROJECT_DIR = Path(__file__).resolve().parent
+SAMPLE_DATA_PATH = PROJECT_DIR / "data" / "instagram_sample.csv"
+model = joblib.load(PROJECT_DIR / "sentiment_model.pkl")
+vectorizer = joblib.load(PROJECT_DIR / "tfidf_vectorizer.pkl")
 
 # --- Same clean_text function as before (must match training) ---
 def clean_text(text):
-    text = str(text or "").lower()
+    if not isinstance(text, str):
+        return ""
+    text = text.lower()
     text = re.sub(r"http\S+", "", text)
     text = re.sub(r"[^a-z0-9\s!?.]", "", text)
     text = re.sub(r"\s+", " ", text).strip()
     return text
 
-TEXT_COLUMNS = ["text", "full_text", "tweet", "content", "review_description", "caption"]
+TEXT_COLUMNS = (
+    "text",
+    "full_text",
+    "tweet",
+    "content",
+    "review_description",
+    "caption",
+)
+RECORD_KEYS = ("data", "results", "tweets", "posts")
+
+
+def extract_records(payload):
+    if isinstance(payload, list):
+        return payload
+    if not isinstance(payload, dict):
+        return []
+    if any(column in payload for column in TEXT_COLUMNS):
+        return [payload]
+
+    for key in RECORD_KEYS:
+        nested = payload.get(key)
+        if isinstance(nested, (dict, list)):
+            records = extract_records(nested)
+            if records:
+                return records
+
+    return []
 
 
 def load_xquik_export(uploaded_file):
@@ -25,24 +57,21 @@ def load_xquik_export(uploaded_file):
     if name.endswith(".csv"):
         rows = pd.read_csv(uploaded_file)
     else:
-        raw = uploaded_file.getvalue().decode("utf-8").strip()
+        raw = uploaded_file.getvalue().decode("utf-8-sig").strip()
         if name.endswith((".jsonl", ".ndjson")):
             payload = [json.loads(line) for line in raw.splitlines() if line.strip()]
         else:
-            payload = json.loads(raw)
-            if isinstance(payload, dict):
-                for key in ("data", "results", "tweets", "posts"):
-                    if isinstance(payload.get(key), list):
-                        payload = payload[key]
-                        break
-                else:
-                    payload = [payload]
+            payload = extract_records(json.loads(raw))
         rows = pd.DataFrame(payload)
 
     for column in TEXT_COLUMNS:
         if column in rows.columns:
-            texts = rows[column].fillna("").astype(str).str.strip()
-            return pd.DataFrame({"review_description": texts[texts != ""]}).reset_index(drop=True)
+            texts = rows[column].map(
+                lambda value: value.strip() if isinstance(value, str) else ""
+            )
+            return pd.DataFrame(
+                {"review_description": texts[texts != ""]}
+            ).reset_index(drop=True)
 
     return pd.DataFrame(columns=["review_description"])
 
@@ -63,9 +92,9 @@ if uploaded_export:
         st.sidebar.success(f"Loaded {len(df)} export rows")
     except (ValueError, json.JSONDecodeError, UnicodeDecodeError) as exc:
         st.sidebar.error(f"Could not read export: {exc}")
-        df = pd.read_csv("data/instagram_sample.csv")
+        df = pd.read_csv(SAMPLE_DATA_PATH)
 else:
-    df = pd.read_csv("data/instagram_sample.csv")
+    df = pd.read_csv(SAMPLE_DATA_PATH)
 
 if df.empty:
     st.warning("No text rows found in the selected source.")
